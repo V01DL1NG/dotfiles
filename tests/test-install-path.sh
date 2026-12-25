@@ -351,7 +351,7 @@ done
 
 section "docs: where ATUIN_SYNC=0 works"
 # shellcheck disable=SC2016  # literal backticks from the docs
-for f in README.md docs/HANDBOOK.md; do
+for f in docs/REFERENCE.md docs/HANDBOOK.md; do
   # ~/.zshrc_local loads after the sync has started, so it cannot turn it off
   check "$f points to ~/.zshenv" grep -qF 'ATUIN_SYNC=0` in `~/.zshenv`' "$REPO_ROOT/$f"
 done
