@@ -701,7 +701,7 @@ does not have it yet.
 | `y` | opens the yazi file manager; on quit the shell moves to the folder you were in (needs `yazi`) |
 | `rg <pattern>` | fast search through files (ripgrep), also used by Neovim Telescope |
 | `tldr <command>` | short usage examples (installed as `tlrc`) |
-| `fastfetch` | system summary; `ff` shows it with art ([setup](../README.md#fastfetch-ff--fastfetch-configsh)) |
+| `fastfetch` | system summary; `ff` shows it with art ([setup](REFERENCE.md#fastfetch-ff--fastfetch-configsh)) |
 
 ### Exporting SSH keys
 

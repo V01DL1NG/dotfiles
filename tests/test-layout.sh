@@ -189,14 +189,14 @@ fi
 section "docs and messages use the new paths"
 stale="$(cd "$REPO_ROOT" && git grep -nE \
   '(\./|dotfiles/)((tools|git|nvim|ssh|tmux|font|dock)-config|macos-defaults|touchid-sudo|statusline-customize|profile|brew-audit|brewfile-maker|test-[a-z-]+)\.sh' \
-  -- README.md docs/HANDBOOK.md docs/migration.md docs/ssh-config.md '*.sh' roles shell ':!tests')"
+  -- README.md docs/REFERENCE.md docs/HANDBOOK.md docs/migration.md docs/ssh-config.md '*.sh' roles shell ':!tests')"
 if [ -z "$stale" ]; then pass "nothing names an old path"
 else while IFS= read -r line; do fail "old path: $line"; done <<<"$stale"; fi
 
 broken="$(python3 - "$REPO_ROOT" <<'PY'
 import os, re, sys
 root = sys.argv[1]
-for doc in ["README.md", "docs/HANDBOOK.md", "docs/migration.md", "docs/ssh-config.md"]:
+for doc in ["README.md", "docs/REFERENCE.md", "docs/HANDBOOK.md", "docs/migration.md", "docs/ssh-config.md"]:
     text = open(os.path.join(root, doc)).read()
     for cmd in sorted(set(re.findall(r"(?<![\w./])\./([A-Za-z0-9_/-]+\.sh)\b", text))):
         if not os.path.exists(os.path.join(root, cmd)):
@@ -212,12 +212,12 @@ else while IFS= read -r line; do fail "missing: $line"; done <<<"$broken"; fi
 
 # the old update.sh does not pull in --check mode, so a preview before the pull
 # says nothing about the repair
-note="$(awk '/^\*\*Updating from before the repo had folders/{s=1} /^$/{s=0} s' "$REPO_ROOT/README.md")"
+note="$(awk '/^\*\*Updating from before the repo had folders/{s=1} /^$/{s=0} s' "$REPO_ROOT/docs/REFERENCE.md")"
 pull="$(grep -n -m1 -F 'git pull --rebase' <<<"$note" | cut -d: -f1)"
 look="$(grep -n -m1 -F './update.sh --check' <<<"$note" | cut -d: -f1)"
 if [ -n "$pull" ] && [ -n "$look" ] && [ "$pull" -le "$look" ]; then
-  pass "README: pull first, then preview the repair"
-else fail "README: pull first, then preview the repair"; fi
+  pass "REFERENCE: pull first, then preview the repair"
+else fail "REFERENCE: pull first, then preview the repair"; fi
 
 # ════════════════════════════════════════════════
 section "removed things stay removed"
