@@ -1,0 +1,3 @@
+# MMM_CLI (the "mmm" command): only what differs from its defaults.
+# For one machine only, use ~/.config/mmm/local.toml instead.
+spotify = "api"

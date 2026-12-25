@@ -1,0 +1,52 @@
+{
+  "Profiles": [
+    {
+      "Name": "Dotfiles",
+      "Guid": "dotfiles-theme-001",
+      "Option Key Sends": 2,
+      "Right Option Key Sends": 0,
+      "Dynamic Profile Parent Name": "Default",
+      "Background Color": { @bg:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Foreground Color": { @text:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Cursor Color": { @cursor:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Cursor Text Color": { @bg:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Selection Color": { @select:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Selected Text Color": { @text:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Bold Color": { @text:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 0 Color": { @color0:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 1 Color": { @color1:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 2 Color": { @color2:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 3 Color": { @color3:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 4 Color": { @color4:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 5 Color": { @color5:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 6 Color": { @color6:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 7 Color": { @color7:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 8 Color": { @color8:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 9 Color": { @color9:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 10 Color": { @color10:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 11 Color": { @color11:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 12 Color": { @color12:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 13 Color": { @color13:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 14 Color": { @color14:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Ansi 15 Color": { @color15:iterm@, "Alpha Component": 1, "Color Space": "sRGB" },
+      "Normal Font": "FiraCodeNFM-Reg 13",
+      "Non Ascii Font": "FiraCodeNFM-Reg 13",
+      "Use Non-ASCII Font": true,
+      "Mouse Reporting": true,
+      "Mouse Reporting Mode": 1,
+      "Transparency": 0.0,
+      "Blur": false,
+      "Minimum Contrast": 0
+    },
+    {
+      "Name": "Dotfiles Glass",
+      "Guid": "dotfiles-theme-002",
+      "Option Key Sends": 2,
+      "Right Option Key Sends": 0,
+      "Dynamic Profile Parent Name": "Dotfiles",
+      "Transparency": 0.2,
+      "Blur": true,
+      "Blur Radius": 8.0
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# pre-push — the last stop before GitHub. It refuses:
+#   a push to any repository but this one,
+#   a force-push, or deleting the default branch,
+#   a direct push to main once main exists (changes go through a pull request),
+#   a push while tests/test-public-safe.sh fails (a secret, personal data, a second author).
+# The first push of main to an empty repository is allowed. Skip with: git push --no-verify
+# (the branch rules and CI on GitHub still apply).
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+# shellcheck source=../scripts/lib/public-safe.sh
+. "$ROOT/scripts/lib/public-safe.sh"
+remote="$1"; url="$2"
+zero="0000000000000000000000000000000000000000"
+failed=0
+no() { echo "pre-push: $1" >&2; failed=1; }
+
+grep -Eq "$PS_REMOTE_RE" <<<"$url" || no "'$remote' ($url) is not V01DL1NG/dotfiles. Pushing elsewhere is refused."
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "${local_ref:-}" ] || continue
+  branch="${remote_ref#refs/heads/}"
+  default=0; case "$branch" in main|master) default=1 ;; esac
+  if [ "$local_sha" = "$zero" ]; then
+    [ "$default" -eq 0 ] || no "deleting $branch is refused."
+    continue
+  fi
+  if [ "$remote_sha" != "$zero" ]; then
+    git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null \
+      || no "$branch would not be a fast-forward (a force-push, or a branch you have not fetched). Refused."
+    [ "$default" -eq 0 ] || no "$branch takes changes through a pull request: push a branch, open a PR, then scripts/pr-merge.sh <number>."
+  fi
+done
+
+if [ -x "$ROOT/tests/test-public-safe.sh" ]; then
+  out="$(bash "$ROOT/tests/test-public-safe.sh" 2>&1)" || { no "tests/test-public-safe.sh fails:"; grep -E '^  ✗' <<<"$out" | sed 's/^/    /' >&2; }
+fi
+
+[ "$failed" -eq 0 ] || { echo "pre-push: nothing was pushed." >&2; exit 1; }

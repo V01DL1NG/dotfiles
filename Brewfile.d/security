@@ -1,0 +1,17 @@
+# Brewfile preset: security
+# Install: brew bundle install --file=Brewfile.d/security
+#
+# Optional: tools for security testing and reverse engineering. Use them only on
+# systems you own or are authorised to test. Not part of the root Brewfile.
+
+# security
+brew "gobuster"
+brew "hydra"
+brew "john-jumbo"
+brew "nmap"
+
+# security-app
+cask "caido"
+cask "ghidra"
+cask "qflipper"
+cask "wireshark-app"

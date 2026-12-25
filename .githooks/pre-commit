@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# pre-commit — stop a commit that would leak: a wrong author, a file that must stay local,
+# a secret, or one of your own words (the denylist). Turn the hooks on with
+# scripts/install-git-hooks.sh. CI runs the same rules (tests/test-public-safe.sh).
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+# shellcheck source=../scripts/lib/public-safe.sh
+. "$ROOT/scripts/lib/public-safe.sh"
+failed=0
+no() { echo "pre-commit: $1" >&2; failed=1; }
+
+problem="$(ps_author_ok)" || {
+  no "$problem"
+  echo "  set it with: git config user.name $PS_AUTHOR_NAME" >&2
+  echo "               git config user.email <number>+$PS_AUTHOR_NAME@users.noreply.github.com" >&2
+}
+
+bad="$(git diff --cached --name-only --diff-filter=ACMR | ps_bad_paths)"
+if [ -n "$bad" ]; then
+  no "these files must stay out of the repository:"
+  sed 's/^/    /' <<<"$bad" >&2
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --no-banner --redact >/dev/null 2>&1 || no "gitleaks found a secret in the staged changes (see: gitleaks git --pre-commit --staged -v)"
+  else
+    gitleaks protect --staged --no-banner --redact >/dev/null 2>&1 || no "gitleaks found a secret in the staged changes (see: gitleaks protect --staged -v)"
+  fi
+else
+  echo "pre-commit: gitleaks is not installed, so secrets are not checked here (brew install gitleaks)" >&2
+fi
+
+if [ -s "$PS_DENYLIST" ]; then
+  added="$(git diff --cached -U0 --no-color | grep -E '^\+' | grep -v -E '^\+\+\+')"
+  while IFS= read -r word; do
+    case "$word" in ''|'#'*) continue ;; esac
+    grep -q -i -F -e "$word" <<<"$added" && no "'$word' from your denylist is in the staged changes"
+  done < "$PS_DENYLIST"
+fi
+
+[ "$failed" -eq 0 ] || { echo "pre-commit: nothing was committed." >&2; exit 1; }

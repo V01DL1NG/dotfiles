@@ -1,0 +1,73 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "session",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b8",
+          "background": "@accent@",
+          "foreground": "@on_accent@",
+          "template": "<b>\u258c {{ upper .UserName }} </b>"
+        },
+        {
+          "type": "path",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b8",
+          "background": "@slab@",
+          "foreground": "@accent2@",
+          "template": " {{ .Path }} ",
+          "options": {
+            "style": "agnoster_short",
+            "max_depth": 3,
+            "home_icon": "~",
+            "folder_icon": "...",
+            "folder_separator_icon": "/"
+          }
+        },
+        {
+          "type": "git",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b8",
+          "background": "@accent2@",
+          "foreground": "@on_accent@",
+          "template": " {{ trunc 25 .HEAD }}{{ $n := add .Working.Added .Working.Modified .Working.Deleted .Working.Untracked .Working.Unmerged .Staging.Added .Staging.Modified .Staging.Deleted .Staging.Untracked .Staging.Unmerged }}{{ if gt $n 0 }} \u00b1{{ $n }}{{ end }} ",
+          "options": {
+            "fetch_status": true,
+            "cache_timeout": 2
+          }
+        },
+        {
+          "type": "status",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b8",
+          "background": "@error@",
+          "foreground": "@on_accent@",
+          "template": "<b> \u2717 {{ .Code }} </b>",
+          "options": {
+            "always_enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "@accent@",
+          "template": "<b>\u25b6\u25b6</b>"
+        }
+      ]
+    }
+  ],
+  "console_title_template": "{{ .Shell }} - {{ .Folder }}",
+  "final_space": true,
+  "version": 4
+}

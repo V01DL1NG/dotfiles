@@ -1,0 +1,8 @@
+# An example Dock layout. Your own are dock/work.txt and dock/personal.txt,
+# written by ./setup/dock-config.sh and kept out of git.
+# dock-position: bottom
+# dock-clear: yes
+# dock-autohide: no
+/System/Applications/System Settings.app
+---
+/Applications/Safari.app

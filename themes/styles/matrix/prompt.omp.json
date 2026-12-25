@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "style": "plain",
+          "type": "session",
+          "foreground": "@accent2@",
+          "template": "<@accent@>┌─[</>{{ .UserName }}@{{ .HostName }}<@accent@>]</>"
+        },
+        {
+          "style": "plain",
+          "type": "path",
+          "foreground": "@text@",
+          "template": "<@accent@>─[</>{{ .Path }}<@accent@>]</>",
+          "options": {
+            "style": "agnoster_short",
+            "max_depth": 3,
+            "home_icon": "~",
+            "folder_icon": "...",
+            "folder_separator_icon": "/"
+          }
+        },
+        {
+          "style": "plain",
+          "type": "git",
+          "foreground": "@accent2@",
+          "options": {
+            "fetch_status": true,
+            "cache_timeout": 2
+          },
+          "template": "<@accent@>─[</>git:{{ trunc 25 .HEAD }}{{ $n := add .Working.Added .Working.Modified .Working.Deleted .Working.Untracked .Working.Unmerged .Staging.Added .Staging.Modified .Staging.Deleted .Staging.Untracked .Staging.Unmerged }}{{ if gt $n 0 }} ±{{ $n }}{{ end }}<@accent@>]</>"
+        },
+        {
+          "style": "plain",
+          "type": "status",
+          "foreground": "@muted@",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}@error@{{ end }}"
+          ],
+          "options": {
+            "always_enabled": true
+          },
+          "template": "<@accent@>─[</>{{ printf \"0x%02X\" .Code }}<@accent@>]</>"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "style": "plain",
+          "type": "text",
+          "foreground": "@accent@",
+          "template": "<b>└──╼ $</b>"
+        }
+      ]
+    }
+  ],
+  "console_title_template": "{{ .Shell }} - {{ .Folder }}",
+  "final_space": true,
+  "version": 4
+}

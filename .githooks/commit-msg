@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# commit-msg — this repository has one author: no co-author trailers.
+set -uo pipefail
+if grep -q -i -E '^co-authored-by:' "$1"; then
+  echo "commit-msg: remove the Co-Authored-By line; this repository has one author." >&2
+  exit 1
+fi

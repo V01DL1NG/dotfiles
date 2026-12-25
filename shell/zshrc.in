@@ -1,0 +1,257 @@
+#@slot engine-top
+# ===========================================================================
+# HOMEBREW
+# ===========================================================================
+# Put Homebrew on PATH when the shell does not have it yet (a new Mac does not)
+# >>> homebrew
+if (( ! $+commands[brew] )); then
+  for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x $_brew ]]; then
+      eval "$($_brew shellenv)"
+      break
+    fi
+  done
+  unset _brew
+fi
+# <<< homebrew
+
+# ===========================================================================
+# ZSH OPTIONS
+# ===========================================================================
+
+# Directory navigation
+setopt autocd              # type directory name to cd into it
+setopt autopushd           # cd pushes to directory stack
+setopt pushdignoredups     # no duplicates in directory stack
+setopt pushdsilent         # don't print stack after pushd/popd
+
+# History
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt hist_ignore_all_dups  # remove older duplicates
+setopt hist_ignore_space     # don't save commands starting with space
+setopt hist_reduce_blanks    # trim unnecessary blanks
+setopt share_history         # share history across sessions
+setopt append_history        # append instead of overwrite
+
+# Completion
+autoload -Uz compinit
+# Only regenerate completion dump once per 24 hours (much faster shell starts)
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
+zstyle ':completion:*' menu select                    # arrow-key completion menu
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'  # case-insensitive completion
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}" # colored completion
+
+# Line editing
+bindkey -v                 # vi keybindings (esc to enter normal mode)
+KEYTIMEOUT=1               # near-instant esc response (10ms)
+# (up/down bound to history-substring-search in plugins section below)
+
+# cursor shape changes with vi mode (beam=insert, block=normal)
+CURSOR_INSERT='\e[6 q' CURSOR_NORMAL='\e[2 q'
+# Street Punk: a blinking block while typing, so the cursor is easy to find
+[[ '@colour@' != streetpunk ]] || CURSOR_INSERT='\e[1 q'
+zle-keymap-select() {
+	if [[ $KEYMAP == vicmd ]]; then
+		echo -ne "$CURSOR_NORMAL"
+	else
+		echo -ne "$CURSOR_INSERT"
+	fi
+}
+zle-line-init() { echo -ne "$CURSOR_INSERT" }  # a new line starts in insert mode
+zle -N zle-keymap-select
+zle -N zle-line-init
+
+#@slot prompt
+
+# ===========================================================================
+# ALIASES
+# ===========================================================================
+
+# shell utils
+alias cls='clear'
+alias whatsmyip='printf "%s\n" "$(curl -s http://ifconfig.me/ip)"'
+
+# >>> clipboard
+# copy — pipe into the clipboard: pbcopy on macOS, xclip/xsel on a Linux desktop
+if [[ -z "$DOTFILES_CLIPBOARD" ]]; then
+  if [[ "$OSTYPE" == darwin* ]]; then
+    DOTFILES_CLIPBOARD="pbcopy"
+  elif [[ -n "$DISPLAY$WAYLAND_DISPLAY" ]]; then
+    if (( $+commands[xclip] )); then
+      DOTFILES_CLIPBOARD="xclip -sel clip"
+    elif (( $+commands[xsel] )); then
+      DOTFILES_CLIPBOARD="xsel --clipboard"
+    fi
+  fi
+fi
+if [[ -n "$DOTFILES_CLIPBOARD" ]]; then
+  copy() { ${=DOTFILES_CLIPBOARD} }
+fi
+# <<< clipboard
+
+# file listing
+alias ll='eza -la --icons=auto'
+alias lt='eza --tree --icons=auto --level=2'
+alias ls='eza --icons=auto'
+
+# bat (syntax-highlighted cat)
+alias cat='bat --paging=never'
+alias catp='bat'                # bat with pager (for long files)
+alias rawcat='command cat'      # original cat (no syntax highlighting)
+#@slot bat
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"  # colored man pages
+
+# lazygit
+alias lg='lazygit'
+
+# btop replaces top
+alias top='btop'
+
+# python3 to py
+alias py="python3"
+
+# ===========================================================================
+# FZF
+# ===========================================================================
+
+if command -v fzf >/dev/null 2>&1; then
+  source <(fzf --zsh)
+  export FZF_DEFAULT_OPTS="
+    --height=40% --layout=reverse --border=rounded
+#@slot fzf-colors
+    --preview-window=right:50%:wrap
+  "
+  # ctrl-t: file picker with bat preview
+  export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {} 2>/dev/null || echo {}'"
+#@slot fzf-history
+  # use fd for file/dir finding if available (faster, respects .gitignore)
+  if command -v fd >/dev/null 2>&1; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+  fi
+fi
+
+# ===========================================================================
+# ZSH PLUGINS
+# ===========================================================================
+
+# Resolve zsh plugin path — checks Homebrew (macOS), apt/system, then ~/.zsh/ fallback
+_zsh_plugin() {
+  local name="$1"
+  local brew_path="/opt/homebrew/share/${name}/${name}.zsh"
+  local apt_path="/usr/share/${name}/${name}.zsh"
+  local home_path="${HOME}/.zsh/${name}/${name}.zsh"
+  if   [ -f "$brew_path" ]; then echo "$brew_path"
+  elif [ -f "$apt_path"  ]; then echo "$apt_path"
+  elif [ -f "$home_path" ]; then echo "$home_path"
+  fi
+}
+
+# Autosuggestions (ghost text from history)
+_p="$(_zsh_plugin zsh-autosuggestions)"
+if [ -n "$_p" ]; then
+  source "$_p"
+#@slot autosuggest
+  ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+fi
+
+# History substring search — must load BEFORE syntax-highlighting
+_p="$(_zsh_plugin zsh-history-substring-search)"
+if [ -n "$_p" ]; then
+  source "$_p"
+  bindkey '^[[A' history-substring-search-up    # up arrow
+  bindkey '^[[B' history-substring-search-down  # down arrow
+  # also bind k/j in vi normal mode
+  bindkey -M vicmd 'k' history-substring-search-up
+  bindkey -M vicmd 'j' history-substring-search-down
+fi
+
+# Syntax highlighting (profile colours)
+_p="$(_zsh_plugin zsh-syntax-highlighting)"
+if [ -n "$_p" ]; then
+  source "$_p"
+#@slot highlight
+fi
+
+# ===========================================================================
+# SMART TOOLS
+# ===========================================================================
+
+# zoxide — smarter cd (learns most-visited dirs, use: z <partial-name>)
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+fi
+
+# atuin — shell history database (replaces ctrl-r with timestamps, exit codes, etc.)
+if command -v atuin >/dev/null 2>&1; then
+  eval "$(atuin init zsh)"
+  # Background sync on shell start; errors are hidden if you are not logged in
+  # Set ATUIN_SYNC=0 in ~/.zshenv to disable (e.g. on slow connections)
+  if [[ "${ATUIN_SYNC:-1}" = "1" ]] && command -v atuin >/dev/null 2>&1; then
+    atuin sync 2>/dev/null &!
+  fi
+fi
+
+# direnv — auto-load/unload .envrc per directory
+if command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook zsh)"
+fi
+
+# ===========================================================================
+# FUNCTIONS
+# ===========================================================================
+
+# yazi file manager: `y` leaves the shell in the last directory you browsed
+# >>> yazi
+if command -v yazi >/dev/null 2>&1; then
+  y() {
+    local tmp cwd=""
+    tmp="$(mktemp "${TMPDIR:-/tmp}/yazi-cwd.XXXXXX")" || return
+    command yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [[ -d "$cwd" && "$cwd" != "$PWD" ]] && builtin cd -- "$cwd"
+    command rm -f -- "$tmp"
+  }
+fi
+# <<< yazi
+
+# memory usage (macOS native)
+meminfo() {
+	local pages_free pages_active pages_inactive pages_speculative pages_wired page_size
+	local total used pct
+
+	page_size=$(sysctl -n hw.pagesize)
+	total=$(sysctl -n hw.memsize)
+
+	pages_free=$(vm_stat | awk '/Pages free/ {gsub(/\./,"",$3); print $3}')
+	pages_active=$(vm_stat | awk '/Pages active/ {gsub(/\./,"",$3); print $3}')
+	pages_inactive=$(vm_stat | awk '/Pages inactive/ {gsub(/\./,"",$3); print $3}')
+	pages_speculative=$(vm_stat | awk '/Pages speculative/ {gsub(/\./,"",$3); print $3}')
+	pages_wired=$(vm_stat | awk '/Pages wired/ {gsub(/\./,"",$3); print $3}')
+
+	used=$(( (pages_active + pages_wired + pages_speculative) * page_size ))
+	pct=$(( used * 100 / total ))
+
+	printf "memory: %dmb / %dmb (%d%%)\n" \
+		$((used / 1024 / 1024)) \
+		$((total / 1024 / 1024)) \
+		$pct
+}
+
+# jamf fetch logs
+jamflogs() {
+	tail -n 100 /var/log/jamf.log | less
+}
+
+#@slot engine-bottom
+# ===========================================================================
+# LOCAL OVERRIDES (untracked, machine-specific)
+# ===========================================================================
+[[ -f ~/.zshrc_local ]] && source ~/.zshrc_local

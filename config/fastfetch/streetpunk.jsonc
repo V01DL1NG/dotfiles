@@ -1,0 +1,44 @@
+// Street Punk fastfetch design. Colours follow themes/colours/streetpunk.conf.
+// One layout for every size; ff.sh shrinks the art to fit.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    // change this path if the repo is not in ~/code/dotfiles
+    "source": "~/code/dotfiles/config/fastfetch/thoughtful.txt",
+    "color": { "1": "#2ff3ff" },
+    "padding": { "top": 1, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": " ",
+    "color": { "keys": "#ff2a45", "output": "#f4e9ec" },
+    "key": { "width": 10 },
+    "percent": { "color": { "green": "#7ee787", "yellow": "#ffc36b", "red": "#ff2a45" } }
+  },
+  "modules": [
+    "break",
+    { "type": "title", "color": { "user": "#ff2a45", "at": "#a8737f", "host": "#2ff3ff" } },
+    { "type": "custom", "format": "{#38;2;255;42;69}▰▰▰▰▰▰▰▰▰▰▰▰{#38;2;122;74;84}▱▱▱▱▱▱▱▱▱▱▱▱{#38;2;47;243;255}▰▰▰▰" },
+
+    { "type": "custom", "format": "{#38;2;47;243;255}┌─[ SYSTEM ]" },
+    { "type": "os", "format": "macOS {version}",       "key": "│ os" },
+    { "type": "host", "format": "{name:11}",     "key": "│ host" },
+    { "type": "kernel",   "key": "│ kernel" },
+    { "type": "uptime",   "key": "│ uptime" },
+    { "type": "packages", "key": "│ pkgs" },
+
+    { "type": "custom", "format": "{#38;2;47;243;255}├─[ SESSION ]" },
+    // not the "shell" module: it names whatever started fastfetch (sh, Python)
+    { "type": "command", "key": "│ shell", "text": "v=$(\"$SHELL\" --version 2>/dev/null | grep -oE '[0-9]+([.][0-9]+)+' | head -n 1); echo \"${SHELL##*/} $v\"" },
+    { "type": "terminal", "key": "│ term" },
+    { "type": "wm", "format": "{pretty-name}",       "key": "│ wm" },
+
+    { "type": "custom", "format": "{#38;2;47;243;255}├─[ HARDWARE ]" },
+    { "type": "cpu", "format": "{name}",     "key": "│ cpu" },
+    { "type": "gpu", "format": "{name}",     "key": "│ gpu" },
+    { "type": "memory", "format": "{used} / {total}",  "key": "│ mem" },
+    { "type": "disk", "format": "{size-used} / {size-total}",    "key": "│ disk", "folders": "/" },
+    { "type": "battery", "format": "{capacity}", "key": "│ batt" },
+    { "type": "custom", "format": "{#38;2;47;243;255}└──────────▪" }
+  ]
+}

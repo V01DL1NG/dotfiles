@@ -1,0 +1,87 @@
+# Local config created by the setup scripts
+# (gitconfig from gitconfig.template, ssh_config by ssh-config.sh)
+/config/gitconfig
+/config/ssh_config
+# where they lived before the folder layout
+/gitconfig
+/ssh_config
+
+# Claude Code local settings and agent memory
+.claude/
+
+# macOS
+.DS_Store
+._*
+
+# Backups created by setup scripts
+*.backup.*
+
+# Personal/sensitive overrides
+Brewfile.personal
+*.local
+
+# Brewfile presets — track named presets in Brewfile.d/,
+# but ignore any personal overrides or machine-specific locks
+Brewfile.d/*.personal
+Brewfile.d/*.local
+Brewfile.lock.json
+
+# Your own profiles, written by the configurators on each machine
+/dock/*.txt
+!/dock/example.txt
+# presets you make with brewfile-maker.sh; core, dev and security are the shared ones
+/Brewfile.d/*
+!/Brewfile.d/core
+!/Brewfile.d/dev
+!/Brewfile.d/security
+
+# SSH keys (never commit these)
+id_*
+*.pem
+*.key
+*.pub
+
+# Secrets and credentials
+.env
+.env.*
+*.secret
+*_token
+*_secret
+atuin.key
+
+# Encrypted secret files (roles/secrets.zsh stores names, not the files themselves)
+.secrets/
+*.gpg
+
+# Snapshots — machine-specific, written to ~/.dotfiles-snapshots/ but guard
+# against anyone accidentally placing them in the repo
+scripts/snapshots/
+snapshots/
+*.snapshot.txt
+
+# Profile containers — exported .profile.sh files may contain embedded configs
+# that include personal edits; don't track them in the repo
+*.profile.sh
+
+# Editor artifacts
+*.swp
+*.swo
+*~
+.netrwhist
+
+# Logs
+*.log
+.worktrees/
+
+# Scratch workspace for agent-run plans
+.superpowers/
+
+# Karabiner writes these next to the linked karabiner.json
+/config/karabiner/automatic_backups/
+
+# Statusline local customization (machine-specific, generated from skeleton)
+statusline-config.json
+
+# agent-harness: its task folders and entry file, local to this machine
+.harness/
+AGENTS.md
